@@ -30,10 +30,26 @@ def get_model_artifact(model_path: str | None = None) -> dict:
         if model_path is None:
             model_path = os.path.join(os.path.dirname(__file__), "artifacts", "career_model.joblib")
 
-        if not os.path.exists(model_path):
-            train_and_save_model(os.path.dirname(model_path))
+        tmp_model_path = "/tmp/career_model.joblib"
 
-        _CACHED_ARTIFACT = joblib.load(model_path)
+        if os.path.exists(model_path):
+            try:
+                _CACHED_ARTIFACT = joblib.load(model_path)
+                return _CACHED_ARTIFACT
+            except Exception:
+                pass
+
+        if os.path.exists(tmp_model_path):
+            try:
+                _CACHED_ARTIFACT = joblib.load(tmp_model_path)
+                return _CACHED_ARTIFACT
+            except Exception:
+                pass
+
+        target_dir = "/tmp" if os.environ.get("VERCEL") else os.path.dirname(model_path)
+        train_and_save_model(target_dir)
+        load_path = os.path.join(target_dir, "career_model.joblib")
+        _CACHED_ARTIFACT = joblib.load(load_path)
         return _CACHED_ARTIFACT
 
 

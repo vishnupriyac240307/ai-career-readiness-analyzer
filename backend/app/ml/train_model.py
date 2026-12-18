@@ -259,7 +259,7 @@ def train_and_save_model(output_dir: str | None = None) -> dict:
                     "clf",
                     CalibratedClassifierCV(
                         estimator=RandomForestClassifier(
-                            n_estimators=220, max_depth=14, min_samples_leaf=2, random_state=42, n_jobs=-1
+                            n_estimators=220, max_depth=14, min_samples_leaf=2, random_state=42, n_jobs=1
                         ),
                         method="isotonic",
                         cv=cv,

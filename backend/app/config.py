@@ -12,7 +12,14 @@ class Config:
     JWT_EXPIRATION_HOURS = int(os.environ.get("JWT_EXPIRATION_HOURS", 24))
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=JWT_EXPIRATION_HOURS)
 
-    db_url = os.environ.get("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'career_readiness.db')}")
+    default_sqlite_path = (
+        "/tmp/career_readiness.db"
+        if os.environ.get("VERCEL")
+        else os.path.join(BASE_DIR, "career_readiness.db")
+    )
+    db_url = os.environ.get("DATABASE_URL", f"sqlite:///{default_sqlite_path}")
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
     if db_url.startswith("sqlite:///") and not os.path.isabs(db_url.replace("sqlite:///", "")):
         rel_path = db_url.replace("sqlite:///", "")
         db_url = f"sqlite:///{os.path.join(BASE_DIR, rel_path)}"

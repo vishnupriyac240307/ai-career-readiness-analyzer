@@ -1,3 +1,4 @@
+import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 from sqlalchemy import event
@@ -98,9 +99,13 @@ def create_app(config_class=Config):
 
     with flask_app.app_context():
         from app import models  # noqa: F401
+        from app.seed import seed_demo_data
 
         db.create_all()
         seed_reference_catalog()
         get_model_artifact(flask_app.config.get("MODEL_PATH"))
+
+        if os.environ.get("VERCEL") or os.environ.get("AUTO_SEED_DEMO") == "true":
+            seed_demo_data()
 
     return flask_app
